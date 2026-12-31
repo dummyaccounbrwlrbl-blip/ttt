@@ -8,7 +8,7 @@ on:
         required: false
         type: string
   push:
-    branches: [ main ]
+    branches: [ main, master ]
 
 permissions:
   contents: write
@@ -26,8 +26,13 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Ensure Android SDK 34 is ready
+        run: |
+          SDK_BIN="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDK_BIN" ]; then
+            yes | "$SDK_BIN" --licenses > /dev/null 2>&1 || true
+            "$SDK_BIN" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+          fi
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -346,6 +351,7 @@ jobs:
           path: DeckTV-AndroidTV.apk
 
       - name: Publish Direct APK Release (for Downloader on TV)
+        continue-on-error: true
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
