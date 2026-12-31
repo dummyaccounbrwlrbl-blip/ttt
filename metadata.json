@@ -1,0 +1,6 @@
+{
+  "name": "DeckTV",
+  "description": "Android TV YouTube comment companion with D-pad navigation, TV keyboard composer, Google sign-in, official YouTube app linking, and APK project packaging.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
