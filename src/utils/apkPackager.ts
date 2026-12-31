@@ -537,10 +537,11 @@ npx @bubblewrap/cli build
   );
 
   // Embed real generated PNG launcher icon and Leanback TV banner
+  const basePrefix = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
   const [icon512, icon192, banner] = await Promise.all([
-    fetchBinaryAsset('/pwa-512x512.png'),
-    fetchBinaryAsset('/pwa-192x192.png'),
-    fetchBinaryAsset('/android-tv-banner.png'),
+    fetchBinaryAsset(`${basePrefix}/pwa-512x512.png`),
+    fetchBinaryAsset(`${basePrefix}/pwa-192x192.png`),
+    fetchBinaryAsset(`${basePrefix}/android-tv-banner.png`),
   ]);
 
   if (icon512) {
