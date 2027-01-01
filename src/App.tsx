@@ -8,6 +8,7 @@ import {
   AlertCircle,
   Loader2,
   ArrowRight,
+  Gauge,
 } from 'lucide-react';
 import {
   completeRedirectSignIn,
@@ -45,6 +46,7 @@ import { SignedOutLanding } from './components/SignedOutLanding';
 import { VideoCard, VideoCardSkeleton } from './components/VideoCard';
 import { VideoWatchComments } from './components/VideoWatchComments';
 import { ShortsFeed } from './components/ShortsFeed';
+import { GuestWatchMode } from './components/GuestWatchMode';
 import { ConfirmActionModal } from './components/ConfirmActionModal';
 import { ApkPackagerPanel } from './components/ApkPackagerPanel';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
@@ -60,6 +62,27 @@ export default function App() {
 
   const [view, setView] = useState<AppView>('home');
   const [showApkModal, setShowApkModal] = useState(false);
+  const [guestMode, setGuestMode] = useState(false);
+  const [liteMode, setLiteMode] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('decktv_lite_mode_v1') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('lite-mode', liteMode);
+    try {
+      localStorage.setItem('decktv_lite_mode_v1', liteMode ? '1' : '0');
+    } catch {
+      // Ignore storage errors
+    }
+  }, [liteMode]);
+
+  const toggleLiteMode = useCallback(() => {
+    setLiteMode((prev) => !prev);
+  }, []);
 
   const [videos, setVideos] = useState<YouTubeVideo[]>([]);
   const [homeFeedMode, setHomeFeedMode] = useState<'fyp' | 'popular'>('fyp');
@@ -471,15 +494,30 @@ export default function App() {
   if (needsAuth) {
     return (
       <>
-        <SignedOutLanding
-          onSignIn={handleLogin}
-          onSignInRedirect={handleLoginRedirect}
-          isSigningIn={isLoggingIn}
-          notice={authNotice}
-          sharedVideoId={sharedVideoId}
-          isTvBrowser={isLikelyTvOrEmbeddedBrowser()}
-          onOpenApkModal={() => setShowApkModal(true)}
-        />
+        {guestMode ? (
+          <GuestWatchMode
+            initialVideoId={sharedVideoId}
+            liteMode={liteMode}
+            onToggleLiteMode={toggleLiteMode}
+            onOpenApkModal={() => setShowApkModal(true)}
+            onSignIn={isLikelyTvOrEmbeddedBrowser() ? handleLoginRedirect : handleLogin}
+            isSigningIn={isLoggingIn}
+            onExitGuest={() => setGuestMode(false)}
+          />
+        ) : (
+          <SignedOutLanding
+            onSignIn={handleLogin}
+            onSignInRedirect={handleLoginRedirect}
+            onEnterGuest={() => setGuestMode(true)}
+            isSigningIn={isLoggingIn}
+            notice={authNotice}
+            sharedVideoId={sharedVideoId}
+            isTvBrowser={isLikelyTvOrEmbeddedBrowser()}
+            liteMode={liteMode}
+            onToggleLiteMode={toggleLiteMode}
+            onOpenApkModal={() => setShowApkModal(true)}
+          />
+        )}
         {showApkModal && (
           <ApkPackagerPanel
             isModal
@@ -609,6 +647,20 @@ export default function App() {
             </form>
 
             <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                data-tv-focusable
+                onClick={toggleLiteMode}
+                aria-pressed={liteMode}
+                className={`h-11 px-3.5 rounded-xl border inline-flex items-center gap-2 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
+                  liteMode
+                    ? 'bg-[#F4F4F5] text-[#09090B] border-white'
+                    : 'bg-[#111114] hover:bg-[#18181C] border-white/[0.08] text-[#A1A1AA] hover:text-white'
+                }`}
+              >
+                <Gauge className="w-3.5 h-3.5" />
+                {liteMode ? 'Lite Mode: On' : 'Lite Mode'}
+              </button>
               <PWAInstallButton />
               <button
                 type="button"

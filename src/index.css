@@ -136,3 +136,36 @@ select:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Old TV / Lite Mode: removes GPU-heavy blur, shadows, animations, and zooms */
+html.lite-mode *,
+html.lite-mode *::before,
+html.lite-mode *::after {
+  animation: none !important;
+  transition: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+html.lite-mode [data-tv-focusable]:hover,
+html.lite-mode [data-tv-focusable]:focus,
+html.lite-mode [data-tv-focusable]:focus-visible {
+  transform: none !important;
+}
+
+html.lite-mode [data-tv-focusable]:focus,
+html.lite-mode [data-tv-focusable]:focus-visible,
+html.lite-mode button:focus-visible,
+html.lite-mode a:focus-visible,
+html.lite-mode input:focus-visible,
+html.lite-mode textarea:focus-visible,
+html.lite-mode select:focus-visible {
+  outline: 3px solid #f4f4f5;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+
+html.lite-mode header {
+  background-color: #09090b !important;
+}

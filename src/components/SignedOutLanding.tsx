@@ -6,21 +6,27 @@ import heroCinema from '../assets/images/tv_hero_cinema_1798744695189.jpg';
 interface SignedOutLandingProps {
   onSignIn: () => void;
   onSignInRedirect: () => void;
+  onEnterGuest: () => void;
   isSigningIn: boolean;
   notice?: string | null;
   onOpenApkModal: () => void;
   sharedVideoId?: string | null;
   isTvBrowser?: boolean;
+  liteMode?: boolean;
+  onToggleLiteMode?: () => void;
 }
 
 export const SignedOutLanding: React.FC<SignedOutLandingProps> = ({
   onSignIn,
   onSignInRedirect,
+  onEnterGuest,
   isSigningIn,
   notice,
   onOpenApkModal,
   sharedVideoId,
   isTvBrowser = false,
+  liteMode = false,
+  onToggleLiteMode,
 }) => {
   return (
     <div className="min-h-screen bg-[#09090B] text-[#F4F4F5] flex flex-col">
@@ -102,11 +108,20 @@ export const SignedOutLanding: React.FC<SignedOutLandingProps> = ({
               <button
                 type="button"
                 data-tv-focusable
-                onClick={onOpenApkModal}
+                onClick={onEnterGuest}
                 className="inline-flex items-center gap-2 h-12 px-5 rounded-[10px] bg-[#18181C] hover:bg-[#222227] border border-white/10 text-sm font-semibold text-[#F4F4F5] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
+                Watch as Guest
+              </button>
+
+              <button
+                type="button"
+                data-tv-focusable
+                onClick={onOpenApkModal}
+                className="inline-flex items-center gap-2 h-12 px-5 rounded-[10px] bg-[#111114] hover:bg-[#18181C] border border-white/10 text-sm font-medium text-[#E4E4E7] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
                 <Download className="w-4 h-4" />
-                Android TV APK
+                APK
               </button>
             </div>
 
@@ -122,6 +137,24 @@ export const SignedOutLanding: React.FC<SignedOutLandingProps> = ({
                   ? 'Try pop-up sign-in instead'
                   : 'Trouble signing in on TV? Use redirect sign-in'}
               </button>
+
+              {onToggleLiteMode && (
+                <>
+                  <span aria-hidden="true" className="text-[#3F3F46]">
+                    ·
+                  </span>
+                  <button
+                    type="button"
+                    data-tv-focusable
+                    onClick={onToggleLiteMode}
+                    className={`underline underline-offset-4 cursor-pointer transition-colors ${
+                      liteMode ? 'text-[#F4F4F5] font-medium' : 'hover:text-white'
+                    }`}
+                  >
+                    {liteMode ? 'Lite Mode: On' : 'Old TV Lite Mode'}
+                  </button>
+                </>
+              )}
             </div>
 
             {notice && (
