@@ -45,7 +45,8 @@ jobs:
           OWNER: ${{ github.repository_owner }}
           REPO: ${{ github.event.repository.name }}
         run: |
-          APP_URL="${INPUT_URL:-https://${OWNER}.github.io/${REPO}/}"
+          OWNER_LC=$(echo "$OWNER" | tr '[:upper:]' '[:lower:]')
+          APP_URL="${INPUT_URL:-https://${OWNER_LC}.github.io/${REPO}/}"
           echo "Building DeckTV APK pointing to: $APP_URL"
           mkdir -p android-tv/app/src/main/java/tv/deck/comment
           mkdir -p android-tv/app/src/main/res/values
@@ -302,6 +303,39 @@ jobs:
                       } catch (_: Exception) {
                           startActivity(Intent(Intent.ACTION_VIEW, url))
                           true
+                      }
+                  }
+
+                  override fun onReceivedHttpError(
+                      view: WebView?,
+                      request: WebResourceRequest?,
+                      errorResponse: android.webkit.WebResourceResponse?
+                  ) {
+                      if (request?.isForMainFrame == true && (errorResponse?.statusCode ?: 200) >= 400) {
+                          val code = errorResponse?.statusCode ?: 404
+                          val url = request.url?.toString() ?: baseAppUrl
+                          val html = """
+                              <!doctype html>
+                              <html>
+                              <head><meta name="viewport" content="width=device-width,initial-scale=1">
+                              <style>
+                                body{background:#09090B;color:#F4F4F5;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:32px;text-align:center}
+                                .box{max-width:640px;background:#111114;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:36px}
+                                h1{margin:0 0 12px;font-size:28px}
+                                p{color:#A1A1AA;line-height:1.5;font-size:15px}
+                                code{display:block;margin:16px 0;padding:12px;background:#09090B;border-radius:8px;color:#F4F4F5;word-break:break-all;font-size:13px}
+                                button{margin-top:16px;background:#E11D2E;color:#fff;border:0;border-radius:10px;padding:14px 28px;font-size:16px;font-weight:600;cursor:pointer}
+                                button:focus{outline:3px solid #fff;outline-offset:3px}
+                              </style></head>
+                              <body><div class="box">
+                                <h1>DeckTV couldn't load ($code)</h1>
+                                <p>GitHub Pages isn't live yet at this address:</p>
+                                <code>$url</code>
+                                <p>On GitHub, open <b>Settings → Pages → Source → GitHub Actions</b>, run <b>Deploy DeckTV to GitHub Pages</b> until it turns green, then press Retry below.</p>
+                                <button onclick="location.href='$baseAppUrl'">Retry</button>
+                              </div></body></html>
+                          """.trimIndent()
+                          view?.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
                       }
                   }
               }
